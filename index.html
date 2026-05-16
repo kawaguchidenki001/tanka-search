@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電気設備工事 単価検索 - 岐阜県 2025</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --border: #d1d9e0;
+    --text: #1a2332;
+    --text-sub: #5a6878;
+    --accent: #1e5fa8;
+    --accent-light: #e8f0fa;
+    --highlight: #fff8dc;
+    --header-bg: #2c4060;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .header {
+    background: var(--header-bg);
+    color: white;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .header .subtitle {
+    font-size: 0.75rem;
+    opacity: 0.85;
+    margin-top: 0.15rem;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .control-group {
+    margin-bottom: 0.75rem;
+  }
+  .control-group:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 0.3rem;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+  }
+  select:focus, input[type="text"]:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    border-color: var(--accent);
+  }
+  select:disabled {
+    background: #f0f2f5;
+    color: #aab;
+    cursor: not-allowed;
+  }
+
+  .result-summary {
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    margin: 0.5rem 0;
+    padding: 0 0.2rem;
+  }
+
+  .results {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    min-width: 720px;
+  }
+  thead {
+    background: var(--accent-light);
+    position: sticky;
+    top: 0;
+  }
+  th, td {
+    padding: 0.55rem 0.55rem;
+    text-align: left;
+    border-bottom: 1px solid #e5e9ee;
+    white-space: nowrap;
+  }
+  th {
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-align: center;
+  }
+  td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  td.unit {
+    text-align: center;
+  }
+  tbody tr:hover {
+    background: #fafbfc;
+  }
+  .price {
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--highlight);
+  }
+
+  .empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--text-sub);
+    font-size: 0.9rem;
+  }
+  .loading {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--text-sub);
+  }
+  .error {
+    padding: 1.5rem;
+    text-align: center;
+    color: #c0392b;
+    background: #fdedea;
+    border-radius: 8px;
+    margin: 1rem 0;
+  }
+
+  .footer {
+    margin-top: 2rem;
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-sub);
+  }
+
+  /* スマホ最適化 */
+  @media (max-width: 600px) {
+    .container { padding: 0.6rem; }
+    .header { padding: 0.8rem 1rem; }
+    .header h1 { font-size: 0.95rem; }
+    table { font-size: 0.78rem; }
+    th, td { padding: 0.4rem 0.45rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>電気設備工事 単価検索</h1>
+  <div class="subtitle">電気設備工事積算実務マニュアル2025（岐阜県 複合単価）</div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <div class="control-group">
+      <label for="category">① 分類</label>
+      <select id="category">
+        <option value="">読み込み中…</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="name">② 品名</label>
+      <select id="name" disabled>
+        <option value="">分類を選択してください</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="keyword">③ キーワード絞り込み（規格・施工方法など、任意）</label>
+      <input type="text" id="keyword" placeholder="例: GP-22 / 露出 / 600V">
+    </div>
+  </div>
+
+  <div class="result-summary" id="summary"></div>
+
+  <div class="results">
+    <div id="content">
+      <div class="loading">データを読み込んでいます…</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    出典: 電気設備工事積算実務マニュアル2025（補正なし・通期の週休2日）<br>
+    岐阜県 複合単価 / 全 <span id="totalCount">―</span> 件
+  </div>
+</div>
+
+<script>
+const CATEGORY_ORDER = [
+  "電線管・ダクト・線ぴ",
+  "ボックス・貫通処理",
+  "導入線",
+  "電線（強電）",
+  "ケーブル（強電）",
+  "耐火・撚耐火ケーブル",
+  "付属材",
+  "弱電ケーブル",
+  "端子接続・光ファイバ",
+  "接地",
+  "土木・付帯工事",
+  "スイッチ・コンセント",
+  "照明器具",
+  "照明器具(再使用)",
+  "分電盤・開閉器",
+  "住宅・換気・空調設備",
+  "受変電設備",
+  "屋外・地中設備",
+  "端子箱・時計",
+  "弱電機器(インターホン・TV等)",
+  "火災報知・ガス漏れ",
+  "取付け費",
+  "はつり・基礎",
+  "その他",
+];
+
+let allData = [];
+const $ = (id) => document.getElementById(id);
+
+async function loadData() {
+  try {
+    const res = await fetch("unit_prices.json");
+    if (!res.ok) throw new Error("Status " + res.status);
+    allData = await res.json();
+    $("totalCount").textContent = allData.length.toLocaleString();
+    initCategories();
+    render();
+  } catch (e) {
+    $("content").innerHTML = `<div class="error">データの読み込みに失敗しました: ${e.message}<br>unit_prices.json が同じフォルダにあるか確認してください。</div>`;
+  }
+}
+
+function initCategories() {
+  const cats = [...new Set(allData.map(d => d.category))];
+  // CATEGORY_ORDERに従ってソート
+  cats.sort((a, b) => {
+    const ia = CATEGORY_ORDER.indexOf(a);
+    const ib = CATEGORY_ORDER.indexOf(b);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
+  const sel = $("category");
+  sel.innerHTML = '<option value="">すべての分類</option>' +
+    cats.map(c => {
+      const count = allData.filter(d => d.category === c).length;
+      return `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${count})</option>`;
+    }).join("");
+}
+
+function updateNameOptions() {
+  const cat = $("category").value;
+  const sel = $("name");
+  if (!cat) {
+    sel.innerHTML = '<option value="">分類を選択してください</option>';
+    sel.disabled = true;
+    return;
+  }
+  const names = [...new Set(allData.filter(d => d.category === cat).map(d => d.name))];
+  names.sort();
+  sel.innerHTML = '<option value="">すべての品名</option>' +
+    names.map(n => {
+      const count = allData.filter(d => d.category === cat && d.name === n).length;
+      return `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${count})</option>`;
+    }).join("");
+  sel.disabled = false;
+}
+
+function filter() {
+  const cat = $("category").value;
+  const name = $("name").value;
+  const kw = $("keyword").value.trim().toLowerCase();
+  return allData.filter(d => {
+    if (cat && d.category !== cat) return false;
+    if (name && d.name !== name) return false;
+    if (kw) {
+      const hay = [d.name, d.spec, d.note, d.work, d.unit].join(" ").toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+
+function render() {
+  const list = filter();
+  const cat = $("category").value;
+  const name = $("name").value;
+  const kw = $("keyword").value.trim();
+
+  if (!cat && !name && !kw) {
+    $("summary").textContent = "分類を選択してください（全 " + allData.length.toLocaleString() + " 件）";
+    $("content").innerHTML = '<div class="empty">↑ 上のプルダウンから分類を選んでください</div>';
+    return;
+  }
+
+  $("summary").textContent = `${list.length.toLocaleString()} 件ヒット` + (list.length > 200 ? "（先頭200件のみ表示）" : "");
+
+  if (list.length === 0) {
+    $("content").innerHTML = '<div class="empty">該当する単価データがありません</div>';
+    return;
+  }
+
+  const shown = list.slice(0, 200);
+
+  let html = `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>品名</th><th>規格(摘要)</th><th>施工</th><th>単位</th>
+        <th>材料単価</th><th>材料費</th><th>労務費</th><th>経費</th>
+        <th>複合単価</th><th>撤去歩掛り</th><th>撤去費</th>
+      </tr></thead>
+      <tbody>`;
+  for (const d of shown) {
+    html += `<tr>
+      <td>${escapeHtml(d.name)}</td>
+      <td>${escapeHtml(d.spec)}</td>
+      <td>${escapeHtml(d.work)}</td>
+      <td class="unit">${escapeHtml(d.unit)}</td>
+      <td class="num">${fmt(d.material_unit_price)}</td>
+      <td class="num">${fmt(d.material_cost)}</td>
+      <td class="num">${fmt(d.labor_cost)}</td>
+      <td class="num">${fmt(d.expense)}</td>
+      <td class="num price">${fmt(d.composite_price)}</td>
+      <td class="num">${fmt(d.removal_factor)}</td>
+      <td class="num">${fmt(d.removal_cost)}</td>
+    </tr>`;
+  }
+  html += `</tbody></table></div>`;
+  $("content").innerHTML = html;
+}
+
+function fmt(v) {
+  if (v === null || v === undefined || v === "") return "";
+  return typeof v === "number" ? v.toLocaleString() : v;
+}
+
+function escapeHtml(s) {
+  if (s == null) return "";
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+$("category").addEventListener("change", () => { updateNameOptions(); render(); });
+$("name").addEventListener("change", render);
+$("keyword").addEventListener("input", () => {
+  clearTimeout(window._t);
+  window._t = setTimeout(render, 200);
+});
+
+loadData();
+</script>
+
+</body>
+</html>
