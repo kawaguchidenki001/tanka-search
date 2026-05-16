@@ -142,6 +142,17 @@
   tbody tr:hover {
     background: #fafbfc;
   }
+  /* 行クリックで黄色ハイライト保持 */
+  tbody tr.selected,
+  tbody tr.selected:hover {
+    background: #fff3a8;
+  }
+  tbody tr.selected td.price {
+    background: #ffd84d;
+  }
+  tbody tr {
+    cursor: pointer;
+  }
   .price {
     font-weight: 700;
     color: var(--accent);
@@ -366,6 +377,13 @@ function render() {
   }
   html += `</tbody></table></div>`;
   $("content").innerHTML = html;
+
+  // 行クリックで黄色ハイライトをトグル
+  $("content").querySelectorAll("tbody tr").forEach(tr => {
+    tr.addEventListener("click", () => {
+      tr.classList.toggle("selected");
+    });
+  });
 }
 
 function fmt(v) {
